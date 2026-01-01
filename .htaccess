@@ -1,0 +1,52 @@
+# Enable rewrite engine
+RewriteEngine On
+
+# If your project is in a subfolder, set the base. Example: /taxigunj
+# Uncomment and edit if needed:
+# RewriteBase /taxigunj/
+
+########################################
+# 1) Hide .php extension
+########################################
+# If request maps to a real directory or file, serve it directly
+RewriteCond %{REQUEST_FILENAME} -d [OR]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Internally rewrite extensionless requests to .php if that file exists
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^/]+)/?$ $1.php [L]
+
+########################################
+# 2) Redirect direct .php requests to extensionless URL (SEO / consistency)
+########################################
+# Capture external requests containing .php and redirect to extensionless URL
+RewriteCond %{THE_REQUEST} \s/([^\s\?]*?)\.php[^\s]* [NC]
+RewriteRule ^ %1 [R=301,L]
+
+########################################
+# 3) Remove index.php from URLs (common pattern)
+########################################
+# If using index.php as front controller, internally route
+# Uncomment if you have index.php front controller
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteCond %{REQUEST_FILENAME} !-d
+# RewriteRule ^(.*)$ index.php?route=$1 [L,QSA]
+
+########################################
+# 4) Block access to sensitive files
+########################################
+<FilesMatch "(\.env|\.git|composer\.json|composer\.lock|\.htaccess)$">
+    Require all denied
+</FilesMatch>
+
+########################################
+# 5) Prevent directory listing
+########################################
+Options -Indexes
+
+########################################
+# 6) Optional: Force HTTPS (uncomment if you have HTTPS configured)
+########################################
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
